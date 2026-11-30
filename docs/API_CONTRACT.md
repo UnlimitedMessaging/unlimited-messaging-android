@@ -323,6 +323,48 @@ an event is never worth disrupting the gateway:
 | other `4xx` | That batch is dropped. |
 | `408`, `425`, `429`, `5xx`, network error | Retried with backoff. Events older than 7 days, or beyond the 100 most recent, are dropped on the phone. |
 
+### `PUT /device/state`
+
+What the phone says about itself, so the server can say **why** it went
+offline (battery empty, paused, stopped by the battery saver...) instead of a
+bare "offline". Sent only when something meaningful changes, never on every
+poll: a few calls a day.
+
+Request (every field optional, absent ones are left out):
+
+```json
+{
+  "batteryPercent": 60,
+  "charging": false,
+  "network": "wifi",
+  "batteryOptimized": true,
+  "backgroundRestricted": false,
+  "bootedAt": "2026-11-30T06:12:00Z",
+  "stopping": "paused",
+  "outage": { "durationS": 7200, "attempts": 34, "errorClass": "UnknownHostException" }
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `batteryPercent` | By steps of 10 %, every percent at 5 % and below. |
+| `charging` | Plugged in. |
+| `network` | `wifi` \| `cellular` \| `ethernet` \| `other` \| `none`. |
+| `batteryOptimized` | The app is **not** exempt from battery optimisation. |
+| `backgroundRestricted` | "Restricted" background usage (Android 9+). |
+| `bootedAt` | When the phone last started. A new value means it restarted. |
+| `stopping` | Sent just before the gateway stops on purpose: `paused` (switched off in the app), `permission_revoked` (SMS permission taken back), `shutdown` (the phone is turning off). The server takes the accounts offline at once with that reason. |
+| `outage` | Sent once, when the server answers again after the gateway failed to reach it: how long, how many attempts, the class of the first error. |
+
+When it is sent: after each answered poll **if** the battery step,
+charger, network, battery settings or boot time changed; in full after each
+registration; `stopping` right before the stop (3 s timeout); `outage` when
+the server answers again.
+
+Response: `204`. Best effort: any failure is logged and forgotten, it never
+gets in the way of the gateway. A server without the endpoint answers `404`,
+which is ignored the same way.
+
 ### `DELETE /device`
 
 Sign-out. Removes the device bound to the token, deactivates its accounts,

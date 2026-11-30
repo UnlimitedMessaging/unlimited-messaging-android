@@ -112,3 +112,35 @@ data class DeviceEvent(
     val uuid: String,
     val properties: JsonObject,
 )
+
+/**
+ * What the phone says about itself (`PUT /device/state`), sent only when it
+ * changes, so the server can say why the phone went offline. Every field is
+ * optional: absent ones are left out of the JSON.
+ */
+@Serializable
+data class DeviceStateRequest(
+    /** By steps of 10 %, every percent at 5 % and below. */
+    val batteryPercent: Int? = null,
+    val charging: Boolean? = null,
+    /** `wifi`, `cellular`, `ethernet`, `other` or `none`. */
+    val network: String? = null,
+    /** The app is not exempt from battery optimisation. */
+    val batteryOptimized: Boolean? = null,
+    /** "Restricted" background usage in the app's battery settings. */
+    val backgroundRestricted: Boolean? = null,
+    /** When the phone last started, ISO 8601. */
+    val bootedAt: String? = null,
+    /** `paused`, `permission_revoked` or `shutdown`: the gateway is about to stop on purpose. */
+    val stopping: String? = null,
+    /** The outage that just ended, sent once when the server answers again. */
+    val outage: OutageReport? = null,
+)
+
+@Serializable
+data class OutageReport(
+    val durationS: Long,
+    val attempts: Int,
+    /** The exception class of the first failure, e.g. UnknownHostException. */
+    val errorClass: String?,
+)

@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import app.unlimitedmessaging.android.analytics.StartTrigger
 import app.unlimitedmessaging.android.container
 import app.unlimitedmessaging.android.system.Permissions
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -35,7 +36,12 @@ object GatewayController {
      */
     fun ensureRunning(context: Context, trigger: StartTrigger) {
         if (!shouldRun(context)) {
-            if (GatewayService.isRunning) stop(context)
+            if (GatewayService.isRunning) {
+                stopReason(context)?.let { reason ->
+                    context.container.appScope.launch { context.container.deviceState.reportStopping(reason) }
+                }
+                stop(context)
+            }
             return
         }
         if (GatewayService.isRunning) return
@@ -51,6 +57,20 @@ object GatewayController {
             Log.w(TAG, "Could not start the gateway service (background start refused: $notAllowed)", e)
             GatewayNotifications.showRestartNeeded(context)
             context.container.telemetry.serviceStartBlocked(trigger, isBackgroundRestricted(context))
+        }
+    }
+
+    /**
+     * Why the gateway is stopping on purpose, as the server names it, or null
+     * when signing out (the sign-out tells the server itself).
+     */
+    fun stopReason(context: Context): String? {
+        val container = context.container
+        return when {
+            !container.auth.isSignedIn -> null
+            !container.preferences.gatewayEnabled.value -> "paused"
+            !Permissions.allGranted(context, Permissions.SMS) -> "permission_revoked"
+            else -> null
         }
     }
 
