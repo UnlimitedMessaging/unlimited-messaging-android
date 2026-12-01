@@ -37,11 +37,14 @@ import app.unlimitedmessaging.android.ui.UiState
 import app.unlimitedmessaging.android.ui.components.StatusDot
 import app.unlimitedmessaging.android.ui.components.UmCard
 import app.unlimitedmessaging.android.ui.components.UmLinkButton
+import app.unlimitedmessaging.android.ui.components.UmPrimaryButton
 import app.unlimitedmessaging.android.ui.components.UmSecondaryButton
 import app.unlimitedmessaging.android.ui.components.UmTonalButton
 import app.unlimitedmessaging.android.ui.components.UmWordmark
 import app.unlimitedmessaging.android.ui.theme.LocalUmColors
 import app.unlimitedmessaging.android.ui.theme.UmColors
+import app.unlimitedmessaging.android.update.AvailableUpdate
+import app.unlimitedmessaging.android.update.UpdateDownload
 
 /** Everything the home screen can ask for, implemented by the activity. */
 data class HomeActions(
@@ -55,6 +58,7 @@ data class HomeActions(
     val openManufacturerGuide: () -> Unit,
     val openAppSettings: () -> Unit,
     val signOut: () -> Unit,
+    val installUpdate: () -> Unit,
 )
 
 @Composable
@@ -68,6 +72,7 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
             item {
                 UmWordmark(size = 22f, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
             }
+            state.update?.let { update -> item { UpdateCard(update, state.updateDownload, actions.installUpdate) } }
             item { GatewayCard(state, deviceName, actions.setGatewayEnabled) }
             if (!state.setup.allDone) item { SetupCard(state, actions) }
             item { SimsCard(state) }
@@ -130,6 +135,27 @@ private fun GatewayCard(state: UiState, deviceName: String, setEnabled: (Boolean
                 Spacer(Modifier.height(8.dp))
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
+        }
+    }
+}
+
+/** A newer version is out: one button downloads it and opens Android's installer. */
+@Composable
+private fun UpdateCard(update: AvailableUpdate, download: UpdateDownload, install: () -> Unit) {
+    UmCard {
+        SectionTitle(stringResource(R.string.update_title, update.versionName))
+        Spacer(Modifier.height(2.dp))
+        Text(stringResource(R.string.update_detail), style = MaterialTheme.typography.bodySmall, color = LocalUmColors.current.muted)
+        Spacer(Modifier.height(14.dp))
+        val running = download as? UpdateDownload.Running
+        UmPrimaryButton(onClick = install, enabled = running == null, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                when {
+                    running == null -> stringResource(R.string.update_button)
+                    running.percent == null -> stringResource(R.string.update_downloading)
+                    else -> stringResource(R.string.update_downloading_percent, running.percent)
+                },
+            )
         }
     }
 }

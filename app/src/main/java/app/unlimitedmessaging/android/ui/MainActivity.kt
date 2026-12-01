@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
                                 open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
                             },
                             signOut = viewModel::signOut,
+                            installUpdate = viewModel::installUpdate,
                         ),
                     )
                 } else {

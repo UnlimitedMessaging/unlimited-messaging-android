@@ -81,4 +81,13 @@
     <string name="notification_session_expired_text">Vous avez été déconnecté. Ouvrez l\'application et reconnectez-vous pour reprendre l\'envoi des SMS.</string>
     <string name="notification_restart_title">La passerelle a besoin de vous</string>
     <string name="notification_restart_text">Android a arrêté la passerelle. Ouvrez l\'application pour la relancer, et autorisez la batterie sans restriction pour éviter que ça se reproduise.</string>
+
+    <!-- Mise à jour -->
+    <string name="update_title">La version %1$s est disponible</string>
+    <string name="update_detail">Téléchargez-la puis confirmez l\'installation. Votre connexion et vos réglages sont conservés.</string>
+    <string name="update_button">Mettre à jour</string>
+    <string name="update_downloading">Téléchargement…</string>
+    <string name="update_downloading_percent">Téléchargement… %1$d %%</string>
+    <string name="notification_update_title">La version %1$s est disponible</string>
+    <string name="notification_update_text">Ouvrez l\'application pour installer la mise à jour.</string>
 </resources>

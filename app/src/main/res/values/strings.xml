@@ -82,4 +82,14 @@
     <string name="notification_session_expired_text">You were signed out. Open the app and sign in again to resume sending SMS.</string>
     <string name="notification_restart_title">Gateway needs you</string>
     <string name="notification_restart_text">Android stopped the gateway. Open the app to restart it, and allow unrestricted battery so it does not happen again.</string>
+
+    <!-- Update -->
+    <string name="update_title">Version %1$s is available</string>
+    <string name="update_detail">Download it and confirm the installation. Your sign-in and settings are kept.</string>
+    <string name="update_button">Update</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_downloading_percent">Downloading… %1$d%%</string>
+    <string name="update_download_title" translatable="false">Unlimited Messaging %1$s</string>
+    <string name="notification_update_title">Version %1$s is available</string>
+    <string name="notification_update_text">Open the app to install the update.</string>
 </resources>

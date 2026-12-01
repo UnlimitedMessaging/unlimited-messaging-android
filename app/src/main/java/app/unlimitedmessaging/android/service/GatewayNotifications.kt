@@ -23,6 +23,7 @@ object GatewayNotifications {
     const val STATUS_ID = 1
     private const val SESSION_EXPIRED_ID = 2
     private const val RESTART_NEEDED_ID = 3
+    private const val UPDATE_ID = 4
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -89,6 +90,19 @@ object GatewayNotifications {
 
     fun cancelRestartNeeded(context: Context) =
         context.getSystemService(NotificationManager::class.java).cancel(RESTART_NEEDED_ID)
+
+    /** A newer version is out. Tapping opens the app, whose update card installs it. */
+    fun showUpdateAvailable(context: Context, versionName: String) {
+        val text = context.getString(R.string.notification_update_text)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notification_update_title, versionName))
+            .setContentText(text)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build()
+        notifySafely(context, UPDATE_ID, notification)
+    }
 
     private fun alert(context: Context, id: Int, title: Int, text: Int) {
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)

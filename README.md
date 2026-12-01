@@ -105,7 +105,11 @@ Requirements: Android 8.0 or newer, a SIM card that can send SMS, an
 works; its messages end with a short "Sent with UnlimitedMessaging.app" line,
 as on the other channels).
 
-Updates install over the previous version: download the new APK and open it.
+Updates install over the previous version. From version 0.1.7 on, the app
+checks for a new release a few times a day: it shows a notification, and an
+**Update** button on the home screen downloads the new APK and opens Android's
+installer (the first time, Android asks to allow installs from this app). Older
+versions: download the new APK and open it.
 
 ## Send your first SMS
 
@@ -155,6 +159,7 @@ Every permission the app requests, and why:
 | Phone numbers (`READ_PHONE_NUMBERS`) | No | Reading each SIM's own number, when your carrier provides it, so the dashboard shows it. |
 | Notifications (`POST_NOTIFICATIONS`) | Recommended | The gateway's status notification, and a warning if it stops. |
 | Ignore battery optimizations | Recommended | Keeping the gateway running when the screen is off (see below). |
+| Install apps (`REQUEST_INSTALL_PACKAGES`) | No | The **Update** button: hands the new APK, downloaded from this repository's releases, to Android's installer, which asks you to confirm. Nothing is installed without you. |
 | Foreground service, start at boot, wake lock, network | Automatic | Staying connected in the background, coming back after a reboot, keeping the phone awake while it hands a message to the radio. |
 
 ## Keeping it running
@@ -189,6 +194,10 @@ What leaves the phone, and only towards the Unlimited Messaging API:
 - the result of each message the gateway sends;
 - the SMS received **after you sign in** (sender, text, time);
 - unless you turn it off, a few usage and diagnostic events (below).
+
+The update check is the one other request: at most every 6 hours, the app
+asks GitHub for this repository's latest release (nothing about you or your
+account is sent; GitHub sees the phone's IP address, as for any download).
 
 What stays on the phone: the session (encrypted with a key held by the Android
 Keystore) and the list of the last 200 messages the gateway handled, shown on

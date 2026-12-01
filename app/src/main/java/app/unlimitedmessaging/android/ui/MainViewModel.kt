@@ -15,6 +15,8 @@ import app.unlimitedmessaging.android.service.GatewaySnapshot
 import app.unlimitedmessaging.android.sim.SimCard
 import app.unlimitedmessaging.android.system.BackgroundSettings
 import app.unlimitedmessaging.android.system.Permissions
+import app.unlimitedmessaging.android.update.AvailableUpdate
+import app.unlimitedmessaging.android.update.UpdateDownload
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +57,9 @@ data class UiState(
     val setup: SetupState,
     val sims: List<SimCard>,
     val activity: List<ActivityEntry>,
+    /** A newer version to offer, and its download if one is running. */
+    val update: AvailableUpdate? = null,
+    val updateDownload: UpdateDownload = UpdateDownload.Idle,
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -77,8 +82,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Quad(g, s, c, l)
     }
 
-    val state: StateFlow<UiState> = combine(session, device) { (auth, error, enabled, telemetry), (gateway, setup, sims, activity) ->
-        UiState(auth, error, enabled, telemetry, gateway, setup, sims, activity)
+    val state: StateFlow<UiState> = combine(
+        session,
+        device,
+        container.updates.available,
+        container.updateInstaller.state,
+    ) { (auth, error, enabled, telemetry), (gateway, setup, sims, activity), update, download ->
+        UiState(auth, error, enabled, telemetry, gateway, setup, sims, activity, update, download)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -86,6 +96,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             container.auth.state.value, container.auth.error.value, container.preferences.gatewayEnabled.value,
             container.preferences.telemetryEnabled.value.takeIf { container.telemetry.enabledInBuild },
             container.gatewayStatus.snapshot.value, setup.value, sims.value, container.activityLog.entries.value,
+            container.updates.available.value, container.updateInstaller.state.value,
         ),
     )
 
@@ -108,6 +119,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             connection = container.gatewayStatus.snapshot.value.connection.name.lowercase(),
             setupComplete = setup.value.allDone,
         )
+        viewModelScope.launch { container.updates.checkIfDue() }
+    }
+
+    /** "Update" on the home screen. App scope: the download survives leaving the screen. */
+    fun installUpdate() {
+        val update = container.updates.available.value ?: return
+        container.appScope.launch { container.updateInstaller.downloadAndInstall(update) }
     }
 
     /** Re-reads permissions, SIMs and settings, and starts or stops the gateway to match. */

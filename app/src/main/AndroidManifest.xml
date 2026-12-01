@@ -23,6 +23,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Updating itself: the app is not on the Play Store, so "Update" on the
+         home screen downloads the new signed APK and opens Android's
+         installer, which still asks the user to confirm (update/). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Manufacturer battery/auto-start screens the setup checklist links to
          (system/BackgroundSettings.kt). Android 11+ hides other apps unless
          they are declared here. -->
@@ -81,6 +86,17 @@
                 <data android:scheme="${applicationId}" />
             </intent-filter>
         </activity>
+
+        <!-- Lets Android's installer read the update APK the app downloaded. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_files" />
+        </provider>
 
         <service
             android:name=".service.GatewayService"
