@@ -17,6 +17,8 @@ import app.unlimitedmessaging.android.service.GatewayStatus
 import app.unlimitedmessaging.android.sim.SimInventory
 import app.unlimitedmessaging.android.sms.SendTracker
 import app.unlimitedmessaging.android.sms.SmsSender
+import app.unlimitedmessaging.android.update.UpdateChecker
+import app.unlimitedmessaging.android.update.UpdateInstaller
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,6 +53,9 @@ class AppContainer(context: Context) {
     val deviceState = DeviceStateReporter(DeviceStateReader(appContext), deviceApi)
 
     val smsSender = SmsSender(appContext, simInventory, sendTracker, activityLog)
+
+    val updates = UpdateChecker(appContext, ApiClient.baseHttpClient())
+    val updateInstaller = UpdateInstaller(appContext)
 
     val telemetry = Telemetry(appContext, preferences, auth, appScope, enabledInBuild = BuildConfig.TELEMETRY_ENABLED)
 }
