@@ -11,6 +11,8 @@ import app.unlimitedmessaging.android.config.AppConfig
 import app.unlimitedmessaging.android.data.ActivityLog
 import app.unlimitedmessaging.android.data.GatewayPreferences
 import app.unlimitedmessaging.android.device.DeviceIdentity
+import app.unlimitedmessaging.android.device.DeviceStateReader
+import app.unlimitedmessaging.android.device.DeviceStateReporter
 import app.unlimitedmessaging.android.service.GatewayStatus
 import app.unlimitedmessaging.android.sim.SimInventory
 import app.unlimitedmessaging.android.sms.SendTracker
@@ -46,6 +48,7 @@ class AppContainer(context: Context) {
 
     private val apiClient = ApiClient(config, tokenStore, auth)
     val deviceApi = DeviceApi(apiClient)
+    val deviceState = DeviceStateReporter(DeviceStateReader(appContext), deviceApi)
 
     val smsSender = SmsSender(appContext, simInventory, sendTracker, activityLog)
 

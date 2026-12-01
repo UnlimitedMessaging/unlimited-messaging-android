@@ -77,6 +77,14 @@ class ApiClient(
         return execute(http, request, response)
     }
 
+    suspend fun <B> put(path: String, body: B, bodySerializer: KSerializer<B>) {
+        val request = Request.Builder()
+            .url(url(path))
+            .put(json.encodeToString(bodySerializer, body).toRequestBody(JSON))
+            .build()
+        execute<Unit>(http, request, null)
+    }
+
     suspend fun delete(path: String) {
         execute<Unit>(http, Request.Builder().url(url(path)).delete().build(), null)
     }

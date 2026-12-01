@@ -1,6 +1,9 @@
 package app.unlimitedmessaging.android.service
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
@@ -58,6 +61,24 @@ class GatewayService : LifecycleService() {
     private var stopObservingSims: (() -> Unit)? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
+    /**
+     * Tells the server the phone is shutting down, so it shows the accounts
+     * offline for that reason at once. Registered at runtime: Android does
+     * not deliver ACTION_SHUTDOWN to manifest receivers.
+     */
+    private val shutdownReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val pending = goAsync()
+            container.appScope.launch {
+                try {
+                    container.deviceState.reportStopping("shutdown")
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         isRunning = true
@@ -72,6 +93,12 @@ class GatewayService : LifecycleService() {
                 wakeUp.trySend(Unit)
             }
         }.also { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(it) }
+        ContextCompat.registerReceiver(
+            this,
+            shutdownReceiver,
+            IntentFilter(Intent.ACTION_SHUTDOWN),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
 
         // Keep the notification in step with the connection state.
         lifecycleScope.launch {
@@ -99,6 +126,7 @@ class GatewayService : LifecycleService() {
         isRunning = false
         stopObservingSims?.invoke()
         networkCallback?.let { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) }
+        runCatching { unregisterReceiver(shutdownReceiver) }
         container.gatewayStatus.stopped()
         super.onDestroy()
     }
@@ -124,12 +152,14 @@ class GatewayService : LifecycleService() {
         while (coroutineContext.isActive) {
             if (!GatewayController.shouldRun(this)) {
                 Log.i(TAG, "Gateway should not run any more (signed out, paused or permission revoked), stopping")
+                GatewayController.stopReason(this)?.let { container.deviceState.reportStopping(it) }
                 stopSelf()
                 return
             }
             try {
                 if (registrationNeeded.getAndSet(false)) {
                     register()
+                    container.deviceState.forget()
                     reportRecovery(offline)
                 }
                 container.gatewayStatus.online()
@@ -138,6 +168,8 @@ class GatewayService : LifecycleService() {
                 backoff.reset()
                 container.gatewayStatus.online()
                 if (messages.isNotEmpty()) send(messages)
+                // Only sends when the battery, network or battery settings changed.
+                container.deviceState.reportIfChanged()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: DeviceRemovedException) {
@@ -166,7 +198,11 @@ class GatewayService : LifecycleService() {
 
     /** One telemetry event per outage, when the server answers again. */
     private fun reportRecovery(offline: OfflineEpisodeTracker) {
-        offline.onContact(System.currentTimeMillis())?.let(container.telemetry::offlineEpisode)
+        offline.onContact(System.currentTimeMillis())?.let { episode ->
+            container.telemetry.offlineEpisode(episode)
+            // The server says why the phone was offline from this.
+            container.appScope.launch { container.deviceState.reportOutage(episode) }
+        }
     }
 
     /** The current outbox request, cancelled to register again right away. Null when cancelled that way. */

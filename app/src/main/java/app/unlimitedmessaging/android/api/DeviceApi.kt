@@ -50,6 +50,11 @@ class DeviceApi(private val client: ApiClient) {
         )
     }
 
+    /** What the phone says about itself, see [app.unlimitedmessaging.android.device.DeviceStateReporter]. */
+    suspend fun reportState(state: DeviceStateRequest) {
+        client.put("/device/state", state, DeviceStateRequest.serializer())
+    }
+
     /** Removes this device and deactivates its accounts (sign-out). */
     suspend fun unregister() {
         client.delete("/device")
