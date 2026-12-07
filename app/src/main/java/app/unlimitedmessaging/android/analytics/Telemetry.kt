@@ -98,6 +98,17 @@ class Telemetry(
         put("background_restricted", backgroundRestricted)
     }
 
+    /** The full recent activity list opened, holding [count] entries. */
+    fun activitySeeAllOpened(count: Int) = record("android_activity_see_all_opened") {
+        put("count", count)
+    }
+
+    /** The website's download page opened from [source]; [version] is the available version, if known. */
+    fun updateLinkOpened(source: UpdateLinkSource, version: String?) = record("android_update_link_opened") {
+        put("source", source.wireName)
+        put("version", version)
+    }
+
     fun offlineEpisode(episode: OfflineEpisodeTracker.Episode) = record("android_gateway_offline_episode") {
         put("duration_s", episode.durationSeconds)
         put("error_class", episode.errorClass)

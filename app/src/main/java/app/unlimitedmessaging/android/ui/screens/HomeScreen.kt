@@ -37,6 +37,7 @@ import app.unlimitedmessaging.android.ui.components.UmPrimaryButton
 import app.unlimitedmessaging.android.ui.components.UmSecondaryButton
 import app.unlimitedmessaging.android.ui.components.UmTonalButton
 import app.unlimitedmessaging.android.ui.components.UmWordmark
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import app.unlimitedmessaging.android.ui.theme.LocalUmColors
 import app.unlimitedmessaging.android.ui.theme.UmColors
 import app.unlimitedmessaging.android.update.AvailableUpdate
@@ -56,7 +57,7 @@ data class HomeActions(
     val signOut: () -> Unit,
     val installUpdate: () -> Unit,
     /** The website's download page, which also explains installing by hand. */
-    val openDownloadPage: () -> Unit,
+    val openDownloadPage: (UpdateLinkSource) -> Unit,
     val showAllActivity: () -> Unit,
 )
 
@@ -72,7 +73,7 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
                 UmWordmark(size = 22f, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
             }
             state.update?.let { update ->
-                item { UpdateCard(update, state.updateDownload, actions.installUpdate, actions.openDownloadPage) }
+                item { UpdateCard(update, state.updateDownload, actions.installUpdate) { actions.openDownloadPage(UpdateLinkSource.UPDATE_CARD) } }
             }
             item { GatewayCard(state, deviceName, actions.setGatewayEnabled) }
             if (!state.setup.allDone) item { SetupCard(state, actions) }
@@ -86,7 +87,7 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
                     Text(stringResource(R.string.sign_out))
                 }
                 Spacer(Modifier.height(12.dp))
-                VersionRow(versionName, newVersion = state.update != null, openDownloadPage = actions.openDownloadPage)
+                VersionRow(versionName, newVersion = state.update != null) { actions.openDownloadPage(UpdateLinkSource.VERSION_ROW) }
             }
         }
     }

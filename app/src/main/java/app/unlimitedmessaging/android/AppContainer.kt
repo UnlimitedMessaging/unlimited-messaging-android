@@ -55,9 +55,9 @@ class AppContainer(context: Context) {
     val smsSender = SmsSender(appContext, simInventory, sendTracker, activityLog)
 
     val updates = UpdateChecker(appContext, ApiClient.baseHttpClient())
-    val updateInstaller = UpdateInstaller(appContext)
-
     val telemetry = Telemetry(appContext, preferences, auth, appScope, enabledInBuild = BuildConfig.TELEMETRY_ENABLED)
+
+    val updateInstaller = UpdateInstaller(appContext, telemetry)
 }
 
 /** The process-wide [AppContainer], from any [Context]. */
