@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.unlimitedmessaging.android.BuildConfig
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import app.unlimitedmessaging.android.auth.AuthState
 import app.unlimitedmessaging.android.system.BackgroundSettings
 import app.unlimitedmessaging.android.system.Permissions
@@ -68,7 +69,10 @@ class MainActivity : ComponentActivity() {
                             signOut = viewModel::signOut,
                             installUpdate = viewModel::installUpdate,
                             openDownloadPage = ::openDownloadPage,
-                            showAllActivity = { showAllActivity = true },
+                            showAllActivity = {
+                                showAllActivity = true
+                                viewModel.onActivitySeeAllOpened()
+                            },
                         ),
                     )
                 } else {
@@ -99,9 +103,10 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The website's download page, in the phone's language when the website has it. */
-    private fun openDownloadPage() {
+    private fun openDownloadPage(source: UpdateLinkSource) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DownloadPage.url(Locale.getDefault().language))))
+            viewModel.onUpdateLinkOpened(source)
         } catch (_: ActivityNotFoundException) {
         }
     }

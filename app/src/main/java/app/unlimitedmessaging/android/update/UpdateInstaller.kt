@@ -9,6 +9,8 @@ import android.os.Environment
 import android.util.Log
 import androidx.core.content.FileProvider
 import app.unlimitedmessaging.android.R
+import app.unlimitedmessaging.android.analytics.Telemetry
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +35,7 @@ sealed interface UpdateDownload {
  * page in the browser, which has the same APK and walks through installing
  * it by hand.
  */
-class UpdateInstaller(context: Context) {
+class UpdateInstaller(context: Context, private val telemetry: Telemetry) {
     private val appContext = context.applicationContext
     private val downloads = appContext.getSystemService(DownloadManager::class.java)
 
@@ -45,12 +47,12 @@ class UpdateInstaller(context: Context) {
         _state.value = UpdateDownload.Running(null)
         try {
             val uri = download(update)
-            if (uri == null) openInBrowser() else install(uri)
+            if (uri == null) openInBrowser(update) else install(uri, update)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "in-app update failed: ${e.javaClass.simpleName}")
-            openInBrowser()
+            openInBrowser(update)
         } finally {
             _state.value = UpdateDownload.Idle
         }
@@ -91,21 +93,22 @@ class UpdateInstaller(context: Context) {
         }
     }
 
-    private fun install(apk: Uri) {
+    private fun install(apk: Uri, update: AvailableUpdate) {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(apk, APK_MIME)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             appContext.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            openInBrowser()
+            openInBrowser(update)
         }
     }
 
-    private fun openInBrowser() {
+    private fun openInBrowser(update: AvailableUpdate) {
         try {
             val page = Uri.parse(DownloadPage.url(Locale.getDefault().language))
             appContext.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            telemetry.updateLinkOpened(UpdateLinkSource.INSTALL_FALLBACK, update.versionName)
         } catch (_: ActivityNotFoundException) {
         }
     }

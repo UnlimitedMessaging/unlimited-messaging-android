@@ -234,6 +234,8 @@ background.
 | `android_setup_completed` | Every setup step is done, the first time. | `minutes_since_sign_in` (a number, or null) |
 | `android_service_start_blocked` | Android refuses to start the gateway in the background. | `trigger` (`ui`, `boot`, `watchdog` or `sign_in`), `background_restricted` (true/false) |
 | `android_gateway_offline_episode` | The gateway reaches the server again after failing to. One event per outage, not per retry. | `duration_s` (seconds), `error_class` (the error's class name only, e.g. `UnknownHostException`), `attempts` |
+| `android_activity_see_all_opened` | You open the full recent activity list (**See all**). | `count` (number of messages in the list) |
+| `android_update_link_opened` | The app opens the website's download page: from **New version** next to the version number, from **Installation guide** on the update card, or on its own when an in-app update could not download or install. | `source` (`version_row`, `update_card` or `install_fallback`), `version` (the new version offered, or null) |
 | `android_crash` | The app crashed; sent on the next launch. | `exception_class` (class name only, e.g. `IllegalStateException`), `app_frames` (up to 5 places in the app's own code, as `Class#method`), `in_service` (true/false) |
 
 Each event also carries the time it happened and a random id, so a resent

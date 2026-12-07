@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.unlimitedmessaging.android.analytics.SetupStep
 import app.unlimitedmessaging.android.analytics.StartTrigger
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import app.unlimitedmessaging.android.auth.AuthError
 import app.unlimitedmessaging.android.auth.AuthState
 import app.unlimitedmessaging.android.container
@@ -126,6 +127,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun installUpdate() {
         val update = container.updates.available.value ?: return
         container.appScope.launch { container.updateInstaller.downloadAndInstall(update) }
+    }
+
+    /** "See all" under recent activity. */
+    fun onActivitySeeAllOpened() {
+        container.telemetry.activitySeeAllOpened(container.activityLog.entries.value.size)
+    }
+
+    /** The download page opened from the home screen (the install fallback reports itself). */
+    fun onUpdateLinkOpened(source: UpdateLinkSource) {
+        container.telemetry.updateLinkOpened(source, container.updates.available.value?.versionName)
     }
 
     /** Re-reads permissions, SIMs and settings, and starts or stops the gateway to match. */
