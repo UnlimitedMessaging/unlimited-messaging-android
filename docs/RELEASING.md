@@ -29,9 +29,18 @@ a release is a pull request from `dev` into `main`, and merging it starts
      newest version (the website and the README link there);
 6. posts the result to Discord, and posts there too if anything fails.
 
-Release notes are generated from the merged pull requests and commits since
-the previous release: write commit messages and PR titles for users
-(Conventional Commits, see CONTRIBUTING.md).
+Release notes are written for the people who run the app: the website's
+download page (`unlimitedmessaging.app/download/app`) shows them as they are.
+`.github/scripts/release-notes.sh` gives Gemini (`GEMINI_API_KEY`) the commit
+messages since the previous tag and asks for a few plain-English bullet
+points about what changed for users, with no commit types, PR numbers or
+usernames. Without the key, or when the call fails, it falls back to the
+user-facing commit subjects (`feat`, `fix`, `perf`...) without their prefix
+and PR number; `ci`, `docs`, `test`, `chore`, `build`, `refactor` commits are
+left out. Either way the release then lists the APK, its SHA-256 and the
+attestation check. So write commit subjects (and squash-merge PR titles) that
+make sense to a user (Conventional Commits, see CONTRIBUTING.md). Preview the
+fallback locally with `.github/scripts/release-notes.sh`.
 
 Pull requests and other branches run `.github/workflows/ci.yml` (lint, tests,
 debug build, the debug APK as a workflow artifact). Only `main` releases.
@@ -51,6 +60,7 @@ a milestone; the run number keeps `versionCode` increasing either way.
 | `UM_ANDROID_KEY_ALIAS` | `um-release` |
 | `UM_ANDROID_KEY_PASSWORD` | Key password (the same as the keystore's, PKCS12). |
 | `DISCORD_WEBHOOK` | Discord webhook URL for release and failure notifications. Optional: without it, notifications are skipped. |
+| `GEMINI_API_KEY` | Google Gemini API key, to write the release notes for users. Optional: without it, the notes are the cleaned-up commit subjects. |
 
 ## The signing key
 

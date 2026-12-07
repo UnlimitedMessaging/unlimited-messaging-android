@@ -1,7 +1,10 @@
 version: 2
+# Every update lands on dev, like any other change: a push to main publishes a
+# release (docs/RELEASING.md), so Dependabot never opens pull requests into it.
 updates:
   - package-ecosystem: gradle
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -14,8 +17,15 @@ updates:
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
       github-actions:
         patterns: ["*"]
+    ignore:
+      # gradle/actions 6 moved its caching into a proprietary component under
+      # separate terms of use (https://blog.gradle.org/github-actions-for-gradle-v6).
+      # Staying on 5.x (MIT) until the maintainers decide to accept them.
+      - dependency-name: "gradle/actions"
+        versions: [">= 6"]

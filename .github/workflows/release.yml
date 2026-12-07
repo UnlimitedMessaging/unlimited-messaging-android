@@ -36,16 +36,16 @@ jobs:
       id-token: write # sign the build provenance attestation (Sigstore)
       attestations: write # store the attestation on the repository
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Version
         id: version
@@ -106,26 +106,47 @@ jobs:
         with:
           subject-path: ${{ steps.apk.outputs.name }}
 
+      # Notes for the people who run the app (the website's download page
+      # shows them), not a list of commits: see .github/scripts/release-notes.sh.
+      # Without GEMINI_API_KEY, or if Gemini fails, the script falls back to
+      # the user-facing commit subjects, cleaned up.
+      - name: Write the release notes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APK: ${{ steps.apk.outputs.name }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## What's new"
+            echo
+            .github/scripts/release-notes.sh
+            echo
+            echo "## Install"
+            echo
+            echo "Download **$APK** below and open it on your Android phone (Android 8.0 or newer)."
+            echo "See the [README]($REPO_URL#install) for installation and permissions."
+            echo
+            echo "SHA-256: \`$SHA256\`"
+            echo
+            echo "Verify that this APK was built by the release workflow of this repository ([GitHub CLI](https://cli.github.com) 2.49+):"
+            echo
+            echo '```sh'
+            echo "gh attestation verify $APK -R $REPO"
+            echo '```'
+          } > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+
       - name: Publish the GitHub release
         id: release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: Unlimited Messaging ${{ steps.version.outputs.name }}
           target_commitish: ${{ github.sha }}
-          generate_release_notes: true
           make_latest: true
-          body: |
-            Download **${{ steps.apk.outputs.name }}** below and open it on your Android phone (Android 8.0 or newer).
-            See the [README](${{ github.server_url }}/${{ github.repository }}#install) for installation and permissions.
-
-            SHA-256: `${{ steps.apk.outputs.sha256 }}`
-
-            Verify that this APK was built by the release workflow of this repository ([GitHub CLI](https://cli.github.com) 2.49+):
-
-            ```sh
-            gh attestation verify ${{ steps.apk.outputs.name }} -R ${{ github.repository }}
-            ```
+          body_path: ${{ runner.temp }}/release-notes.md
           files: |
             ${{ steps.apk.outputs.name }}
             ${{ steps.apk.outputs.name }}.sha256
