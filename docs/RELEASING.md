@@ -6,7 +6,9 @@ the website), not on Google Play: Play only allows `SEND_SMS` and
 
 ## How a release happens
 
-**Every push to `main` is a release.** `.github/workflows/release.yml`:
+**Every push to `main` is a release.** Day-to-day work is merged into `dev`;
+a release is a pull request from `dev` into `main`, and merging it starts
+`.github/workflows/release.yml`, which:
 
 1. runs lint and the unit tests;
 2. builds the release APK (minified with R8), signed with the release key,

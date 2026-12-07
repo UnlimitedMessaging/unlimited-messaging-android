@@ -279,6 +279,10 @@ local backend and how to test SMS on the emulator.
 ## Contributing
 
 Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Work lands on the `dev` branch: branch from `dev` and open your pull request
+into `dev`. Every merge into `main` builds, signs and publishes a release, so
+`main` only receives the release pull request `dev -> main`
+([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#branches-and-releases)).
 Report security issues privately, see [SECURITY.md](SECURITY.md).
 
 ## License
