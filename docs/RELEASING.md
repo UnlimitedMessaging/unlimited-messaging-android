@@ -6,7 +6,10 @@ the website), not on Google Play: Play only allows `SEND_SMS` and
 
 ## How a release happens
 
-**Every push to `main` is a release.** Day-to-day work is merged into `dev`;
+**Every push to `main` is a release**, except a push that only touches
+documentation or CI-only files (`**.md`, `docs/**`, `.github/dependabot.yml`,
+`.github/workflows/ci.yml`, `.github/workflows/scorecard.yml`: the
+`paths-ignore` list in `release.yml`). Day-to-day work is merged into `dev`;
 a release is a pull request from `dev` into `main`, and merging it starts
 `.github/workflows/release.yml`, which:
 
@@ -15,13 +18,16 @@ a release is a pull request from `dev` into `main`, and merging it starts
    with `versionCode` = the workflow run number and `versionName` =
    `0.1.<run number>`, so each release installs over the previous one;
 3. checks the signature with `apksigner`;
-4. publishes a GitHub release tagged `v0.1.<run number>`, with three assets:
+4. signs a build provenance attestation for the APK
+   (`actions/attest-build-provenance`, Sigstore), checkable with
+   `gh attestation verify <apk> -R UnlimitedMessaging/unlimited-messaging-android`;
+5. publishes a GitHub release tagged `v0.1.<run number>`, with three assets:
    - `unlimited-messaging-v0.1.<n>.apk`, the versioned APK;
    - its `.sha256`;
    - `unlimited-messaging.apk`, the same file under a stable name, so
      `releases/latest/download/unlimited-messaging.apk` always points at the
      newest version (the website and the README link there);
-5. posts the result to Discord, and posts there too if anything fails.
+6. posts the result to Discord, and posts there too if anything fails.
 
 Release notes are generated from the merged pull requests and commits since
 the previous release: write commit messages and PR titles for users

@@ -47,6 +47,8 @@
   <a href="https://github.com/UnlimitedMessaging/unlimited-messaging-android/actions/workflows/release.yml"><img alt="Release build" src="https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/unlimited-messaging-android/release.yml?branch=main&label=build"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-128C7E">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0D1F16"></a>
+  <a href="https://github.com/UnlimitedMessaging/unlimited-messaging-android/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/unlimited-messaging-android/ci.yml?label=CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/UnlimitedMessaging/unlimited-messaging-android"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/UnlimitedMessaging/unlimited-messaging-android/badge"></a>
 </p>
 
 <p align="center">
@@ -255,6 +257,14 @@ certificate's SHA-256 fingerprint is:
 
 Check a downloaded APK with `apksigner verify --print-certs unlimited-messaging.apk`,
 or with an app such as AppVerifier.
+
+Each release also carries a signed [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations)
+(SLSA, Sigstore): it proves the APK was built by the release workflow of this
+repository, from the commit it names. Check it with the [GitHub CLI](https://cli.github.com) (2.49 or newer):
+
+```sh
+gh attestation verify unlimited-messaging.apk -R UnlimitedMessaging/unlimited-messaging-android
+```
 
 ## Build from source
 
