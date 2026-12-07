@@ -1,6 +1,5 @@
 package app.unlimitedmessaging.android.ui.screens
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
@@ -25,12 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.unlimitedmessaging.android.R
-import app.unlimitedmessaging.android.data.ActivityEntry
-import app.unlimitedmessaging.android.data.Direction
-import app.unlimitedmessaging.android.data.EntryStatus
 import app.unlimitedmessaging.android.service.ConnectionState
 import app.unlimitedmessaging.android.sim.SimCard
 import app.unlimitedmessaging.android.ui.UiState
@@ -59,6 +55,9 @@ data class HomeActions(
     val openAppSettings: () -> Unit,
     val signOut: () -> Unit,
     val installUpdate: () -> Unit,
+    /** The website's download page, which also explains installing by hand. */
+    val openDownloadPage: () -> Unit,
+    val showAllActivity: () -> Unit,
 )
 
 @Composable
@@ -72,11 +71,13 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
             item {
                 UmWordmark(size = 22f, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
             }
-            state.update?.let { update -> item { UpdateCard(update, state.updateDownload, actions.installUpdate) } }
+            state.update?.let { update ->
+                item { UpdateCard(update, state.updateDownload, actions.installUpdate, actions.openDownloadPage) }
+            }
             item { GatewayCard(state, deviceName, actions.setGatewayEnabled) }
             if (!state.setup.allDone) item { SetupCard(state, actions) }
             item { SimsCard(state) }
-            item { ActivityCard(state) }
+            item { ActivityCard(state, actions.showAllActivity) }
             if (state.setup.allDone) item { SetupCard(state, actions) }
             state.telemetryEnabled?.let { enabled -> item { TelemetryCard(enabled, actions.setTelemetryEnabled) } }
             item {
@@ -85,11 +86,33 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
                     Text(stringResource(R.string.sign_out))
                 }
                 Spacer(Modifier.height(12.dp))
+                VersionRow(versionName, newVersion = state.update != null, openDownloadPage = actions.openDownloadPage)
+            }
+        }
+    }
+}
+
+/** "Version x.y.z", and on the same row a "New version" link to the download page when one is out. */
+@Composable
+private fun VersionRow(versionName: String, newVersion: Boolean, openDownloadPage: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.version, versionName),
+            style = MaterialTheme.typography.labelSmall,
+            color = LocalUmColors.current.muted,
+            modifier = Modifier.weight(1f),
+        )
+        if (newVersion) {
+            Surface(
+                onClick = openDownloadPage,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.extraSmall,
+            ) {
                 Text(
-                    stringResource(R.string.version, versionName),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = LocalUmColors.current.muted,
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    stringResource(R.string.version_new) + " ↗",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
         }
@@ -97,7 +120,7 @@ fun HomeScreen(state: UiState, deviceName: String, versionName: String, actions:
 }
 
 @Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = modifier)
 }
 
@@ -139,9 +162,13 @@ private fun GatewayCard(state: UiState, deviceName: String, setEnabled: (Boolean
     }
 }
 
-/** A newer version is out: one button downloads it and opens Android's installer. */
+/**
+ * A newer version is out: one button downloads it and opens Android's
+ * installer; the guide link opens the website's download page, for when
+ * installing from the app is blocked or the user wants the steps.
+ */
 @Composable
-private fun UpdateCard(update: AvailableUpdate, download: UpdateDownload, install: () -> Unit) {
+private fun UpdateCard(update: AvailableUpdate, download: UpdateDownload, install: () -> Unit, openGuide: () -> Unit) {
     UmCard {
         SectionTitle(stringResource(R.string.update_title, update.versionName))
         Spacer(Modifier.height(2.dp))
@@ -157,6 +184,7 @@ private fun UpdateCard(update: AvailableUpdate, download: UpdateDownload, instal
                 },
             )
         }
+        UmLinkButton(stringResource(R.string.update_guide), openGuide, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -273,14 +301,14 @@ private fun SimsCard(state: UiState) {
 
 /** A small status label. Square-ish (6dp), never a full pill. */
 @Composable
-private fun Pill(text: String, color: Color) {
+internal fun Pill(text: String, color: Color) {
     Surface(color = color.copy(alpha = 0.10f), shape = MaterialTheme.shapes.extraSmall) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = color, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     }
 }
 
 @Composable
-private fun simLabel(sim: SimCard): String {
+internal fun simLabel(sim: SimCard): String {
     val slot = if (sim.slotIndex >= 0) {
         stringResource(R.string.sims_slot, sim.slotIndex + 1)
     } else {
@@ -289,68 +317,26 @@ private fun simLabel(sim: SimCard): String {
     return listOfNotNull(slot, sim.carrierName ?: sim.displayName).joinToString(" · ")
 }
 
+/** The [HOME_ACTIVITY_ROWS] latest messages; "See all" opens the full list. */
 @Composable
-private fun ActivityCard(state: UiState) {
+private fun ActivityCard(state: UiState, showAll: () -> Unit) {
     UmCard {
-        SectionTitle(stringResource(R.string.activity_title))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle(stringResource(R.string.activity_title), Modifier.weight(1f))
+            if (state.activity.isNotEmpty()) {
+                // Shifted by the button's own inner padding so the label lines up with the card's edge.
+                UmLinkButton(stringResource(R.string.activity_see_all, state.activity.size), showAll, Modifier.offset(x = 12.dp))
+            }
+        }
         if (state.activity.isEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.activity_empty), style = MaterialTheme.typography.bodyMedium, color = LocalUmColors.current.muted)
         }
-        state.activity.take(MAX_ACTIVITY_ROWS).forEachIndexed { index, entry ->
+        state.activity.take(HOME_ACTIVITY_ROWS).forEachIndexed { index, entry ->
             if (index > 0) HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             ActivityRow(entry, state.sims)
         }
     }
 }
 
-private const val MAX_ACTIVITY_ROWS = 50
-
-@Composable
-private fun ActivityRow(entry: ActivityEntry, sims: List<SimCard>) {
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val arrow = if (entry.direction == Direction.OUTGOING) "↑" else "↓"
-            Text(
-                "$arrow ${entry.address}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Pill(stringResource(entry.status.labelRes()), entry.status.color())
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            entry.preview,
-            style = MaterialTheme.typography.bodyMedium,
-            color = LocalUmColors.current.textSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        val sim = sims.firstOrNull { it.subscriptionId == entry.subscriptionId }
-        val details = listOfNotNull(
-            DateUtils.getRelativeTimeSpanString(entry.updatedAt).toString(),
-            sim?.let { simLabel(it) },
-            entry.errorCode,
-        ).joinToString(" · ")
-        Spacer(Modifier.height(4.dp))
-        Text(details, style = MaterialTheme.typography.labelSmall, color = LocalUmColors.current.muted)
-    }
-}
-
-private fun EntryStatus.labelRes(): Int = when (this) {
-    EntryStatus.SENDING -> R.string.status_sending
-    EntryStatus.SENT -> R.string.status_sent
-    EntryStatus.DELIVERED -> R.string.status_delivered
-    EntryStatus.UNDELIVERABLE -> R.string.status_undeliverable
-    EntryStatus.FAILED -> R.string.status_failed
-    EntryStatus.RECEIVED -> R.string.status_received
-    EntryStatus.FORWARDED -> R.string.status_forwarded
-}
-
-@Composable
-private fun EntryStatus.color(): Color = when (this) {
-    EntryStatus.FAILED, EntryStatus.UNDELIVERABLE -> MaterialTheme.colorScheme.error
-    EntryStatus.DELIVERED, EntryStatus.FORWARDED, EntryStatus.SENT -> LocalUmColors.current.success
-    else -> LocalUmColors.current.muted
-}
+private const val HOME_ACTIVITY_ROWS = 2

@@ -9,7 +9,9 @@ the website), not on Google Play: Play only allows `SEND_SMS` and
 **Every push to `main` is a release**, except a push that only touches
 documentation or CI-only files (`**.md`, `docs/**`, `.github/dependabot.yml`,
 `.github/workflows/ci.yml`, `.github/workflows/scorecard.yml`: the
-`paths-ignore` list in `release.yml`). `.github/workflows/release.yml`:
+`paths-ignore` list in `release.yml`). Day-to-day work is merged into `dev`;
+a release is a pull request from `dev` into `main`, and merging it starts
+`.github/workflows/release.yml`, which:
 
 1. runs lint and the unit tests;
 2. builds the release APK (minified with R8), signed with the release key,

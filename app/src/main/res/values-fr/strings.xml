@@ -37,6 +37,7 @@
     <string name="action_open_settings">Ouvrir les réglages</string>
     <string name="action_open_guide">Guide</string>
     <string name="action_app_settings">Réglages de l\'application</string>
+    <string name="action_back">Retour</string>
 
     <!-- Cartes SIM -->
     <string name="sims_title">Cartes SIM</string>
@@ -51,6 +52,7 @@
     <!-- Activité -->
     <string name="activity_title">Activité récente</string>
     <string name="activity_empty">Rien pour l\'instant. Les messages envoyés et reçus par ce téléphone apparaîtront ici.</string>
+    <string name="activity_see_all">Tout voir (%1$d)</string>
     <string name="status_sending">Envoi</string>
     <string name="status_sent">Envoyé</string>
     <string name="status_delivered">Distribué</string>
@@ -64,6 +66,7 @@
 
     <string name="sign_out">Se déconnecter</string>
     <string name="version">Version %1$s</string>
+    <string name="version_new">Nouvelle version</string>
 
     <!-- Notifications -->
     <string name="notification_channel_status">État de la passerelle</string>
@@ -88,6 +91,7 @@
     <string name="update_button">Mettre à jour</string>
     <string name="update_downloading">Téléchargement…</string>
     <string name="update_downloading_percent">Téléchargement… %1$d %%</string>
+    <string name="update_guide">Guide d\'installation</string>
     <string name="notification_update_title">La version %1$s est disponible</string>
     <string name="notification_update_text">Ouvrez l\'application pour installer la mise à jour.</string>
 </resources>

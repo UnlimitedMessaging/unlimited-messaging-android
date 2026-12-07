@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
+import java.util.Locale
 
 /** Where a download started from the update card is. */
 sealed interface UpdateDownload {
@@ -28,8 +29,9 @@ sealed interface UpdateDownload {
  * Downloads the new APK with the system's DownloadManager (into the app's
  * own folder: no storage permission) and hands it to Android's installer,
  * which asks the user to confirm, and the first time to allow installs from
- * this app. Anything that goes wrong falls back to the browser, which
- * downloads the same file.
+ * this app. Anything that goes wrong falls back to the website's download
+ * page in the browser, which has the same APK and walks through installing
+ * it by hand.
  */
 class UpdateInstaller(context: Context) {
     private val appContext = context.applicationContext
@@ -43,12 +45,12 @@ class UpdateInstaller(context: Context) {
         _state.value = UpdateDownload.Running(null)
         try {
             val uri = download(update)
-            if (uri == null) openInBrowser(update) else install(uri, update)
+            if (uri == null) openInBrowser() else install(uri)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "in-app update failed: ${e.javaClass.simpleName}")
-            openInBrowser(update)
+            openInBrowser()
         } finally {
             _state.value = UpdateDownload.Idle
         }
@@ -89,20 +91,21 @@ class UpdateInstaller(context: Context) {
         }
     }
 
-    private fun install(apk: Uri, update: AvailableUpdate) {
+    private fun install(apk: Uri) {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(apk, APK_MIME)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             appContext.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            openInBrowser(update)
+            openInBrowser()
         }
     }
 
-    private fun openInBrowser(update: AvailableUpdate) {
+    private fun openInBrowser() {
         try {
-            appContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val page = Uri.parse(DownloadPage.url(Locale.getDefault().language))
+            appContext.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: ActivityNotFoundException) {
         }
     }
