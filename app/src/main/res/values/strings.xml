@@ -39,6 +39,7 @@
     <string name="action_open_settings">Open settings</string>
     <string name="action_open_guide">Guide</string>
     <string name="action_app_settings">App settings</string>
+    <string name="action_back">Back</string>
 
     <!-- SIM cards -->
     <string name="sims_title">SIM cards</string>
@@ -53,6 +54,7 @@
     <!-- Activity -->
     <string name="activity_title">Recent activity</string>
     <string name="activity_empty">Nothing yet. Messages this phone sends and receives will show up here.</string>
+    <string name="activity_see_all">See all (%1$d)</string>
     <string name="status_sending">Sending</string>
     <string name="status_sent">Sent</string>
     <string name="status_delivered">Delivered</string>
@@ -66,6 +68,7 @@
 
     <string name="sign_out">Sign out</string>
     <string name="version">Version %1$s</string>
+    <string name="version_new">New version</string>
 
     <!-- Notifications -->
     <string name="notification_channel_status">Gateway status</string>
@@ -89,6 +92,7 @@
     <string name="update_button">Update</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_downloading_percent">Downloading… %1$d%%</string>
+    <string name="update_guide">Installation guide</string>
     <string name="update_download_title" translatable="false">Unlimited Messaging %1$s</string>
     <string name="notification_update_title">Version %1$s is available</string>
     <string name="notification_update_text">Open the app to install the update.</string>

@@ -108,8 +108,12 @@ as on the other channels).
 Updates install over the previous version. From version 0.1.7 on, the app
 checks for a new release a few times a day: it shows a notification, and an
 **Update** button on the home screen downloads the new APK and opens Android's
-installer (the first time, Android asks to allow installs from this app). Older
-versions: download the new APK and open it.
+installer (the first time, Android asks to allow installs from this app). The
+**Installation guide** link under it, and the **New version** label next to the
+version number at the bottom of the screen, open the
+[download page](https://unlimitedmessaging.app/download/app) on the website, in
+the phone's language, which walks through installing by hand. Older versions:
+download the new APK and open it.
 
 ## Send your first SMS
 
