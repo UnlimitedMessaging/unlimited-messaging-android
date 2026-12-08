@@ -2,7 +2,9 @@
 agp = "8.13.2"
 # R8 bundled with AGP 8.13 reads Kotlin metadata up to 2.3 only: see build.gradle.kts.
 r8 = "9.5.34"
-kotlin = "2.5.0"
+# CodeQL (code scanning on this public repo) analyses Kotlin below 2.4.30 only:
+# stay on 2.4.x until it supports 2.5 (the ignore rule in .github/dependabot.yml).
+kotlin = "2.4.21"
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
 activityCompose = "1.9.3"
@@ -10,7 +12,7 @@ composeBom = "2024.12.01"
 work = "2.12.0"
 browser = "1.10.0"
 okhttp = "4.12.1"
-serialization = "1.13.0"
+serialization = "1.12.0"
 coroutines = "1.9.0"
 junit = "4.13.2"
 

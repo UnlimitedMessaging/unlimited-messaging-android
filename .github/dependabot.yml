@@ -15,6 +15,12 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # CodeQL extracts Kotlin below 2.4.30 only: a newer compiler makes the
+      # code scanning job fail. Lift this once CodeQL supports Kotlin 2.5.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">= 2.4.30"]
+      - dependency-name: "org.jetbrains.kotlinx:kotlinx-serialization*"
+        versions: [">= 1.13.0"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
