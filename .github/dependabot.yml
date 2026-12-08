@@ -24,8 +24,10 @@ updates:
       github-actions:
         patterns: ["*"]
     ignore:
-      # gradle/actions 6 moved its caching into a proprietary component under
-      # separate terms of use (https://blog.gradle.org/github-actions-for-gradle-v6).
-      # Staying on 5.x (MIT) until the maintainers decide to accept them.
-      - dependency-name: "gradle/actions"
+      # gradle/actions 6 moved its default caching into a proprietary component:
+      # upgrading accepts its terms of use (https://blog.gradle.org/github-actions-for-gradle-v6).
+      # The MIT alternative (cache-provider: basic) caches less. Staying on 5.x
+      # (MIT) until the maintainers decide otherwise. Dependabot names the
+      # dependency after the action path, hence the wildcard.
+      - dependency-name: "gradle/actions*"
         versions: [">= 6"]
