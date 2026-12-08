@@ -131,7 +131,7 @@ class AuthRepository(
         }
 
         try {
-            val tokens = oauth.exchangeCode(tokenEndpoint!!, code!!, verifier!!)
+            val tokens = oauth.exchangeCode(tokenEndpoint, code, verifier)
             tokenStore.save(
                 Session(
                     accessToken = tokens.accessToken,
