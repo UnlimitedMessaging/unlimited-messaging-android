@@ -13,7 +13,9 @@ Thanks for helping. A few things make reviews quick.
 
 ## Workflow
 
-1. Fork, then branch from `main`.
+1. Fork, then branch from `dev`. Pull requests go into `dev`; `main` only
+   receives the release pull request `dev -> main`, because every merge into
+   `main` publishes a release ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#branches-and-releases)).
 2. Make the change, with tests for any logic that can run on the JVM.
 3. Run what CI runs:
 

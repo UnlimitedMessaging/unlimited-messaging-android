@@ -63,4 +63,12 @@ class TelemetryRulesTest {
         }
         assertEquals(CrashSummary.MAX_FRAMES, CrashSummary.appFrames(error).size)
     }
+
+    @Test
+    fun `update link sources use the names the server allows`() {
+        assertEquals(
+            listOf("version_row", "update_card", "install_fallback"),
+            UpdateLinkSource.entries.map { it.wireName },
+        )
+    }
 }

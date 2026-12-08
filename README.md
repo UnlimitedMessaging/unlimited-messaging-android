@@ -47,6 +47,8 @@
   <a href="https://github.com/UnlimitedMessaging/unlimited-messaging-android/actions/workflows/release.yml"><img alt="Release build" src="https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/unlimited-messaging-android/release.yml?branch=main&label=build"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-128C7E">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0D1F16"></a>
+  <a href="https://github.com/UnlimitedMessaging/unlimited-messaging-android/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/unlimited-messaging-android/ci.yml?label=CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/UnlimitedMessaging/unlimited-messaging-android"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/UnlimitedMessaging/unlimited-messaging-android/badge"></a>
 </p>
 
 <p align="center">
@@ -108,8 +110,12 @@ as on the other channels).
 Updates install over the previous version. From version 0.1.7 on, the app
 checks for a new release a few times a day: it shows a notification, and an
 **Update** button on the home screen downloads the new APK and opens Android's
-installer (the first time, Android asks to allow installs from this app). Older
-versions: download the new APK and open it.
+installer (the first time, Android asks to allow installs from this app). The
+**Installation guide** link under it, and the **New version** label next to the
+version number at the bottom of the screen, open the
+[download page](https://unlimitedmessaging.app/download/app) on the website, in
+the phone's language, which walks through installing by hand. Older versions:
+download the new APK and open it.
 
 ## Send your first SMS
 
@@ -228,6 +234,8 @@ background.
 | `android_setup_completed` | Every setup step is done, the first time. | `minutes_since_sign_in` (a number, or null) |
 | `android_service_start_blocked` | Android refuses to start the gateway in the background. | `trigger` (`ui`, `boot`, `watchdog` or `sign_in`), `background_restricted` (true/false) |
 | `android_gateway_offline_episode` | The gateway reaches the server again after failing to. One event per outage, not per retry. | `duration_s` (seconds), `error_class` (the error's class name only, e.g. `UnknownHostException`), `attempts` |
+| `android_activity_see_all_opened` | You open the full recent activity list (**See all**). | `count` (number of messages in the list) |
+| `android_update_link_opened` | The app opens the website's download page: from **New version** next to the version number, from **Installation guide** on the update card, or on its own when an in-app update could not download or install. | `source` (`version_row`, `update_card` or `install_fallback`), `version` (the new version offered, or null) |
 | `android_crash` | The app crashed; sent on the next launch. | `exception_class` (class name only, e.g. `IllegalStateException`), `app_frames` (up to 5 places in the app's own code, as `Class#method`), `in_service` (true/false) |
 
 Each event also carries the time it happened and a random id, so a resent
@@ -251,6 +259,14 @@ certificate's SHA-256 fingerprint is:
 
 Check a downloaded APK with `apksigner verify --print-certs unlimited-messaging.apk`,
 or with an app such as AppVerifier.
+
+Each release also carries a signed [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations)
+(SLSA, Sigstore): it proves the APK was built by the release workflow of this
+repository, from the commit it names. Check it with the [GitHub CLI](https://cli.github.com) (2.49 or newer):
+
+```sh
+gh attestation verify unlimited-messaging.apk -R UnlimitedMessaging/unlimited-messaging-android
+```
 
 ## Build from source
 
@@ -279,6 +295,10 @@ local backend and how to test SMS on the emulator.
 ## Contributing
 
 Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Work lands on the `dev` branch: branch from `dev` and open your pull request
+into `dev`. Every merge into `main` builds, signs and publishes a release, so
+`main` only receives the release pull request `dev -> main`
+([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#branches-and-releases)).
 Report security issues privately, see [SECURITY.md](SECURITY.md).
 
 ## License

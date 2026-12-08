@@ -12,15 +12,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.unlimitedmessaging.android.BuildConfig
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import app.unlimitedmessaging.android.auth.AuthState
 import app.unlimitedmessaging.android.system.BackgroundSettings
 import app.unlimitedmessaging.android.system.Permissions
+import app.unlimitedmessaging.android.ui.screens.ActivityScreen
 import app.unlimitedmessaging.android.ui.screens.HomeActions
 import app.unlimitedmessaging.android.ui.screens.HomeScreen
 import app.unlimitedmessaging.android.ui.screens.SignInScreen
 import app.unlimitedmessaging.android.ui.theme.GatewayTheme
+import app.unlimitedmessaging.android.update.DownloadPage
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
@@ -35,7 +42,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             GatewayTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
-                if (state.auth == AuthState.SignedIn) {
+                // Two screens once signed in: no navigation library for a list and its detail.
+                var showAllActivity by rememberSaveable { mutableStateOf(false) }
+                if (state.auth != AuthState.SignedIn) showAllActivity = false
+                if (state.auth == AuthState.SignedIn && showAllActivity) {
+                    ActivityScreen(activity = state.activity, sims = state.sims, onBack = { showAllActivity = false })
+                } else if (state.auth == AuthState.SignedIn) {
                     HomeScreen(
                         state = state,
                         deviceName = viewModel.deviceName,
@@ -56,6 +68,11 @@ class MainActivity : ComponentActivity() {
                             },
                             signOut = viewModel::signOut,
                             installUpdate = viewModel::installUpdate,
+                            openDownloadPage = ::openDownloadPage,
+                            showAllActivity = {
+                                showAllActivity = true
+                                viewModel.onActivitySeeAllOpened()
+                            },
                         ),
                     )
                 } else {
@@ -83,6 +100,15 @@ class MainActivity : ComponentActivity() {
      */
     private fun openSignInPage(uri: Uri) {
         CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(this, uri)
+    }
+
+    /** The website's download page, in the phone's language when the website has it. */
+    private fun openDownloadPage(source: UpdateLinkSource) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DownloadPage.url(Locale.getDefault().language))))
+            viewModel.onUpdateLinkOpened(source)
+        } catch (_: ActivityNotFoundException) {
+        }
     }
 
     private fun request(permissions: Array<String>) {

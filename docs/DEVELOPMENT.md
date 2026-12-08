@@ -27,6 +27,21 @@ Gradle itself comes with the wrapper (`./gradlew`).
 CI runs `lintDebug testDebugUnitTest assembleDebug` on every push and pull
 request.
 
+## Branches and releases
+
+| Branch | What lands there | What a push does |
+| --- | --- | --- |
+| `dev` | Every change: feature and fix branches are merged into it by pull request. | CI (lint, tests, debug build). |
+| `main` | Only the release pull request `dev -> main`. | Builds, signs and publishes a public release ([RELEASING.md](RELEASING.md)). |
+
+1. Branch from `dev` (`feat/...`, `fix/...`, `docs/...`).
+2. Open the pull request into `dev`, never into `main`.
+3. To release, open a pull request from `dev` into `main`. Merging it is
+   the release: every push to `main` cuts a new version for every user.
+
+Never push to `main` directly, and never open a feature pull request against
+it.
+
 ## Pointing the app at a backend
 
 The API base URL is a Gradle property, never a code change:

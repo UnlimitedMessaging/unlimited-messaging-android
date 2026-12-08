@@ -91,7 +91,7 @@ arrive after sign-in are forwarded.
 | `work/` | `StatusReportWorker`, `InboundSmsWorker` (durable uploads), `WatchdogWorker` (restarts a killed service). |
 | `system/` | Runtime permissions and background settings (battery exemption, manufacturer screens). |
 | `data/` | `GatewayPreferences`, `ActivityLog` (local list of recent messages). |
-| `ui/` | One activity, two Compose screens, a view model. `theme/` holds the Unlimited Messaging identity (colors, Bricolage Grotesque and DM Sans, 8dp shapes), `components/` the shared card, buttons and wordmark. |
+| `ui/` | One activity, three Compose screens (sign-in, home, the full activity list, switched by plain state: no navigation library), a view model. `theme/` holds the Unlimited Messaging identity (colors, Bricolage Grotesque and DM Sans, 8dp shapes), `components/` the shared card, buttons and wordmark. |
 | `AppContainer` | Hand-wired dependencies, one instance of each per process. |
 
 ## Design choices

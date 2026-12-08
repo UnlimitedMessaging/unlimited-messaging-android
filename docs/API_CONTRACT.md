@@ -310,6 +310,8 @@ Request (at most **50** events per call):
 | `android_setup_completed` | `minutes_since_sign_in` (integer, or `null` for a session started before this version). Once per installation. |
 | `android_service_start_blocked` | `trigger` (`ui` \| `boot` \| `watchdog` \| `sign_in`), `background_restricted` (bool). |
 | `android_gateway_offline_episode` | `duration_s` (integer), `error_class` (exception simple class name), `attempts` (integer). One per outage, sent when the gateway reaches the server again. |
+| `android_activity_see_all_opened` | `count` (integer, entries in the phone's activity log). When the full recent activity list opens. |
+| `android_update_link_opened` | `source` (`version_row` \| `update_card` \| `install_fallback`), `version` (available version name, or `null`). Each time the app opens the website's download page. |
 | `android_crash` | `exception_class` (simple class name of the root cause), `app_frames` (array of up to 5 `Class#method` strings from the app's own package), `in_service` (bool). Never the exception message. |
 
 Response: `204`. The app's handling differs from the reports above, because

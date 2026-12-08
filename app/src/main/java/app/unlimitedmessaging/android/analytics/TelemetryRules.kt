@@ -33,6 +33,18 @@ enum class StartTrigger(val wireName: String) {
     SIGN_IN("sign_in"),
 }
 
+/** Which link opened the website's download page, in `android_update_link_opened` events. */
+enum class UpdateLinkSource(val wireName: String) {
+    /** "New version" next to the version number at the bottom of the home screen. */
+    VERSION_ROW("version_row"),
+
+    /** "Installation guide" on the update card. */
+    UPDATE_CARD("update_card"),
+
+    /** The in-app download or install failed, and the app opened the page instead. */
+    INSTALL_FALLBACK("install_fallback"),
+}
+
 /**
  * Turns the gateway loop's failures into one episode: the first failure
  * opens it, the next successful contact with the server closes it. Never one

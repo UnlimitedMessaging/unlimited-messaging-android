@@ -9,12 +9,15 @@ import android.os.Environment
 import android.util.Log
 import androidx.core.content.FileProvider
 import app.unlimitedmessaging.android.R
+import app.unlimitedmessaging.android.analytics.Telemetry
+import app.unlimitedmessaging.android.analytics.UpdateLinkSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
+import java.util.Locale
 
 /** Where a download started from the update card is. */
 sealed interface UpdateDownload {
@@ -28,10 +31,11 @@ sealed interface UpdateDownload {
  * Downloads the new APK with the system's DownloadManager (into the app's
  * own folder: no storage permission) and hands it to Android's installer,
  * which asks the user to confirm, and the first time to allow installs from
- * this app. Anything that goes wrong falls back to the browser, which
- * downloads the same file.
+ * this app. Anything that goes wrong falls back to the website's download
+ * page in the browser, which has the same APK and walks through installing
+ * it by hand.
  */
-class UpdateInstaller(context: Context) {
+class UpdateInstaller(context: Context, private val telemetry: Telemetry) {
     private val appContext = context.applicationContext
     private val downloads = appContext.getSystemService(DownloadManager::class.java)
 
@@ -102,7 +106,9 @@ class UpdateInstaller(context: Context) {
 
     private fun openInBrowser(update: AvailableUpdate) {
         try {
-            appContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val page = Uri.parse(DownloadPage.url(Locale.getDefault().language))
+            appContext.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            telemetry.updateLinkOpened(UpdateLinkSource.INSTALL_FALLBACK, update.versionName)
         } catch (_: ActivityNotFoundException) {
         }
     }
