@@ -126,7 +126,11 @@ class GatewayService : LifecycleService() {
         isRunning = false
         stopObservingSims?.invoke()
         networkCallback?.let { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) }
-        runCatching { unregisterReceiver(shutdownReceiver) }
+        try {
+            unregisterReceiver(shutdownReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Never registered: the service stopped before it got that far.
+        }
         container.gatewayStatus.stopped()
         super.onDestroy()
     }
