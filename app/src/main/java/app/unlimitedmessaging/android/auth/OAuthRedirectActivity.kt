@@ -19,8 +19,10 @@ class OAuthRedirectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val redirect = intent?.data
-        if (redirect != null) {
-            val container = container
+        val container = container
+        // Any app or web page can open this address: only the answer to the
+        // sign-in under way is acted on.
+        if (redirect != null && container.auth.accepts(redirect)) {
             container.auth.markExchanging()
             // App scope, not this activity's: it finishes right away.
             container.appScope.launch { container.auth.completeSignIn(redirect) }
