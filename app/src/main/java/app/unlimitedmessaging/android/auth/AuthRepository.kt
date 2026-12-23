@@ -98,6 +98,18 @@ class AuthRepository(
         }
     }
 
+    /**
+     * Whether a redirect is worth completing. One that does not carry the
+     * state of the sign-in under way was not sent by our sign-in page: acting
+     * on it would sign the user out of the screen, or throw away the real
+     * sign-in still open in the browser. Without any session or sign-in under
+     * way it goes through, to tell the user the link is no longer valid.
+     */
+    fun accepts(redirect: Uri): Boolean {
+        val expected = pending.getString(KEY_STATE, null) ?: return !isSignedIn
+        return redirect.isHierarchical && redirect.getQueryParameter("state") == expected
+    }
+
     /** Called synchronously when the redirect arrives, before the screen comes back. */
     fun markExchanging() {
         _state.value = AuthState.Exchanging

@@ -75,8 +75,10 @@ class UpdateInstaller(context: Context, private val telemetry: Telemetry) {
                 downloads.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
                     if (!cursor.moveToFirst()) return null
                     when (cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
-                        DownloadManager.STATUS_SUCCESSFUL ->
+                        DownloadManager.STATUS_SUCCESSFUL -> {
+                            if (!isThisApp(file)) return null
                             return FileProvider.getUriForFile(appContext, "${appContext.packageName}.updates", file)
+                        }
                         DownloadManager.STATUS_FAILED -> return null
                         else -> {
                             val done = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
@@ -91,6 +93,17 @@ class UpdateInstaller(context: Context, private val telemetry: Telemetry) {
             downloads.remove(id)
             throw e
         }
+    }
+
+    /**
+     * Whether the file is an APK of this very app. Android then refuses it
+     * unless it carries the same signature; an APK of another package would
+     * be offered as a new app, under our name in the notification.
+     */
+    private fun isThisApp(file: File): Boolean {
+        val found = appContext.packageManager.getPackageArchiveInfo(file.path, 0)?.packageName
+        if (found != appContext.packageName) Log.w(TAG, "downloaded file is not this app: $found")
+        return found == appContext.packageName
     }
 
     private fun install(apk: Uri, update: AvailableUpdate) {
