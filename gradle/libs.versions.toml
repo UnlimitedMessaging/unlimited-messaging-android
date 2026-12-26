@@ -5,7 +5,7 @@ r8 = "9.5.34"
 # CodeQL (code scanning on this public repo) analyses Kotlin below 2.4.30 only:
 # stay on 2.4.x until it supports 2.5 (the ignore rule in .github/dependabot.yml).
 kotlin = "2.4.21"
-coreKtx = "1.15.0"
+coreKtx = "1.20.0"
 lifecycle = "2.8.7"
 activityCompose = "1.9.3"
 composeBom = "2024.12.01"
